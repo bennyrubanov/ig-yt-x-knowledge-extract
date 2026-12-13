@@ -146,3 +146,5 @@ python scripts/igx.py reextract {id} --frame-interval 1
 ## After a batch
 
 Do **not** paste every title into chat. Patterns first, then hubs. Runbook: [docs/batch-briefing.md](docs/batch-briefing.md). In Cursor chat, link `https://www.instagram.com/reel/{id}/` — not `obsidian://`.
+
+**Type check (2026-12-13).** `lib/test_type_baseline.py` runs basedpyright against `.basedpyright/baseline.json` (`pip install basedpyright==1.40.2`; the test skips if missing). Fix a type error you add; never rewrite the baseline to hide one; `basedpyright --writebaseline` after fixing old ones.
