@@ -1,5 +1,7 @@
 # ig-yt-x-knowledge-extract
 
+> **Handoffs:** "continue from handoffs", "update the handoff" and "update the handoff, my usage is ending on this account" each run a full process, unasked: see `AGENTS.md` (rule process, item 5) and ai-agent-skills [`HANDOFFS.md`](https://github.com/bennyrubanov/ai-agent-skills/blob/main/HANDOFFS.md).
+
 Turns saved Instagram, YouTube and X posts into searchable notes. It downloads the media, pulls the caption, samples frames, reads on-screen text with OCR and transcribes speech locally with Whisper. Then it gives an AI agent (Claude Code, Codex, Cursor or Gemini CLI) everything it needs to write a reviewed note and file it in the right place in an Obsidian knowledge vault.
 
 It has filed more than 2,000 notes in my own vault so far, most of them from saved Instagram posts, plus YouTube videos and X threads.

@@ -7,6 +7,7 @@
 2. Where the tool has project instructions (a Claude project), add the same change there too. Its word-for-word copy is `docs/PROJECT-INSTRUCTIONS.md`, where one exists.
 3. On starting in this repo, or on a new account, compare your instructions with this file and adopt anything missing. No agent can set another account's or tool's settings: if you can't, leave a row in `OPEN-ITEMS.md`, never a paste for Benny.
 4. A decision to wait, hold or skip goes in `docs/HOLDS.md` the same session, with the reason and the date or condition that lifts it. Read it before recommending any action. A passed date is not a go: check the condition first.
+5. **Handoffs** (Benny, 2026-12-15: "continue from handoffs", "update the handoff", "update the handoff, my usage is ending on this account"): each phrase runs the whole process in ai-agent-skills `skills/multi-account-start` (`handoff.md`), unasked and with no further steps for him. The project's dated handoff in its main repo indexes every repo's own handoff, which whoever touches that repo refreshes. A coordinator that can edit its project instructions adds this line there itself; if it can't, leave a row in `OPEN-ITEMS.md`.
 <!-- /rule-process -->
 
 ## Read first: Instagram account incident (2026-09-27)
