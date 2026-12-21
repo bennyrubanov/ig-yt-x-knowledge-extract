@@ -34,7 +34,43 @@ def busy():
     return HTTPError("https://example.invalid", 503, "busy", {}, io.BytesIO(b"high demand"))
 
 
+SPEECH = " ".join(["word"] * 30) + "\nOn screen:\nA title card."
+
+
 class YoutubeGeminiTests(unittest.TestCase):
+    def test_prompt_asks_for_on_screen_content(self):
+        text = yg.request_body("Oe-1A-bG1S0")["contents"][0]["parts"][1]["text"]
+        self.assertIn("On screen", text)
+        self.assertIn("No speech", text)
+
+    def test_spoken_words_ignore_the_on_screen_section(self):
+        self.assertEqual(yg.spoken_words("No speech.\n\nOn screen:\nThe pros from court level"), 0)
+        self.assertEqual(yg.spoken_words("Hello there all.\n**On screen**\nlots of words here"), 3)
+        self.assertEqual(yg.spoken_words(SPEECH), 30)
+
+    def test_little_speech_adds_a_detailed_visual_description(self):
+        replies = [sse(chunk("No speech.\nOn screen:\nA player hits balls.", "STOP")),
+                   sse(chunk("Shot 1: a forehand from behind the baseline.", "STOP"))]
+        bodies = []
+
+        def opener(req, timeout=None):
+            bodies.append(json.loads(req.data))
+            return replies.pop(0)
+
+        with tempfile.TemporaryDirectory() as tmp, \
+                patch.dict("os.environ", {"GEMINI_PERSONAL_API_KEY": "secret-key"}), \
+                patch("youtube_gemini.urllib.request.urlopen", side_effect=opener), \
+                redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(yg.main(["https://youtu.be/Oe-1A-bG1S0", "--downloads", tmp]), 0)
+            text = (Path(tmp) / "Oe-1A-bG1S0.gemini.txt").read_text()
+            meta = json.loads((Path(tmp) / "Oe-1A-bG1S0.gemini.json").read_text())
+        self.assertIn("A player hits balls.", text)
+        self.assertIn("Shot 1: a forehand", text)
+        self.assertTrue(meta["little_speech"])
+        self.assertEqual(meta["visual"]["model"], "gemini-3.5-flash")
+        self.assertEqual(bodies[1]["generationConfig"]["mediaResolution"], "MEDIA_RESOLUTION_MEDIUM")
+        self.assertNotIn("secret-key", out.getvalue())
+
     def test_video_ids_from_common_links(self):
         for url in ("https://www.youtube.com/watch?v=Oe-1A-bG1S0&t=3",
                     "https://youtu.be/Oe-1A-bG1S0?si=x",
@@ -91,9 +127,9 @@ class YoutubeGeminiTests(unittest.TestCase):
                 self.assertEqual(yg.main(["https://youtu.be/Oe-1A-bG1S0", "--downloads", tmp]), 2)
             with patch.dict("os.environ", {"GEMINI_PERSONAL_API_KEY": "secret-key"}), \
                     patch("youtube_gemini.urllib.request.urlopen",
-                          return_value=sse(chunk("Text.", "STOP"))), redirect_stdout(out):
+                          return_value=sse(chunk(SPEECH, "STOP"))), redirect_stdout(out):
                 self.assertEqual(yg.main(["https://youtu.be/Oe-1A-bG1S0", "--downloads", tmp]), 0)
-            self.assertEqual((Path(tmp) / "Oe-1A-bG1S0.gemini.txt").read_text(), "Text.")
+            self.assertEqual((Path(tmp) / "Oe-1A-bG1S0.gemini.txt").read_text(), SPEECH)
             meta = json.loads((Path(tmp) / "Oe-1A-bG1S0.gemini.json").read_text())
             self.assertEqual(meta["model"], "gemini-3.5-flash-lite")
             self.assertNotIn("secret-key", out.getvalue())
