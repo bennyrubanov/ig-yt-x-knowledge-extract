@@ -22,7 +22,9 @@ DEFAULT_DATABASE_ID = notion_database_id()
 DEFAULT_DATA_SOURCE_ID = notion_data_source_id()
 NOTION_VERSION = "2025-09-03"
 # "needs attention" (2026-12-21): filed without its full content (a refused fetch, a
-# paywall, a deleted post). Runs take these rows up again; they are never counted as done.
+# paywall, an unconfirmed deleted post). Runs take these rows up again; they are never
+# counted as done. A source confirmed removed is "skip" instead (benny-knowledge-management
+# docs/CLOUD-RUN.md, "A removed source is skip").
 INBOX_STATUSES = frozenset({"queued", "extracting", "noted", "skip", "fail", "needs attention"})
 TOKEN_PATHS = (
     config_root() / "notion.env",
