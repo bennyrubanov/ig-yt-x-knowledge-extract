@@ -21,7 +21,9 @@ from local_config import config_root, load_local_env, notion_data_source_id, not
 DEFAULT_DATABASE_ID = notion_database_id()
 DEFAULT_DATA_SOURCE_ID = notion_data_source_id()
 NOTION_VERSION = "2025-09-03"
-INBOX_STATUSES = frozenset({"queued", "extracting", "noted", "skip", "fail"})
+# "needs attention" (2026-12-21): filed without its full content (a refused fetch, a
+# paywall, a deleted post). Runs take these rows up again; they are never counted as done.
+INBOX_STATUSES = frozenset({"queued", "extracting", "noted", "skip", "fail", "needs attention"})
 TOKEN_PATHS = (
     config_root() / "notion.env",
     Path(__file__).resolve().parents[1] / "notion.env",
