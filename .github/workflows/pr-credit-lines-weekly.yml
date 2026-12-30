@@ -1,0 +1,24 @@
+name: Pull request credit lines (called by other repos)
+
+# A private repo calls this once a week, so the script lives in one place. The caller's own token does the work and
+# reaches only the caller's repo. Caller file and cost: docs/PR-CREDIT-LINES.md
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  strip:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          repository: bennyrubanov/ig-yt-x-knowledge-extract
+          ref: main
+          persist-credentials: false
+      - run: node scripts/pr-credit-lines.cjs
+        env:
+          GH_TOKEN: ${{ github.token }}
