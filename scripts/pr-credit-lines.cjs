@@ -7,7 +7,7 @@ const { execFileSync } = require('node:child_process');
 
 const SESSION = String.raw`https://claude\.ai/code/session_\w+`;
 const LINES = [
-  String.raw`_Requested by \*\*[^*\n]+\*\* · \[project thread\]\(https://claude\.ai/code/project/[^)\s]*\)_`,
+  String.raw`_Requested by \*\*[^*\n]+\*\*(?: · \[project thread\]\(https://claude\.ai/code/project/[^)\s]*\))?_`,
   String.raw`(?:🤖 )?_?Generated (?:by|with) \[Claude Code\]\(https://claude\.(?:ai|com)/[^)\s]*\)_?`,
   String.raw`Claude Code \([^)\s]+\), \[session\]\(${SESSION}\)`,
   SESSION,
